@@ -6,6 +6,7 @@ const chips = document.getElementById('chips');
 const main  = document.getElementById('main');
 const progressTxt = document.getElementById('progress');
 const fill = document.getElementById('fill');
+const scrollMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
 DATA.forEach(([title, items], si) => {
   // 章节导航
@@ -13,7 +14,7 @@ DATA.forEach(([title, items], si) => {
   chip.className = 'chip';
   chip.innerHTML = `${title}<span class="c">${items.length}题</span>`;
   chip.onclick = () => {
-    document.getElementById('sec-' + si).scrollIntoView({behavior:'smooth', block:'start'});
+    document.getElementById('sec-' + si).scrollIntoView({behavior:scrollMotion, block:'start'});
   };
   chips.appendChild(chip);
 
@@ -110,40 +111,40 @@ DATA.forEach(([title, items], si) => {
 document.getElementById('leadBlanks').textContent = totalBlanks;
 
 /* ---------- 揭晓 / 隐藏 ---------- */
-function revealBlank(b) {
+function revealBlank(b, deferRefresh) {
   if (b.classList.contains('on')) return;
   b.textContent = b.dataset.a || '';
   b.classList.add('on');
-  refresh();
+  if (!deferRefresh) refresh();
 }
-function hideBlank(b) {
+function hideBlank(b, deferRefresh) {
   if (!b.classList.contains('on')) return;
   b.classList.remove('on');
   b.textContent = b.dataset.a || '　';
-  refresh();
+  if (!deferRefresh) refresh();
 }
 function toggleItem(item) {
   const blanks = item.querySelectorAll('.blank');
   const hasHidden = [...blanks].some(b => !b.classList.contains('on'));
-  if (hasHidden) blanks.forEach(revealBlank);
-  else blanks.forEach(hideBlank);
+  blanks.forEach(b => hasHidden ? revealBlank(b, true) : hideBlank(b, true));
+  refresh();
 }
 
 function toggleLine(line) {
   const blanks = line.querySelectorAll('.blank');
   if (!blanks.length) return;
   const hasHidden = [...blanks].some(b => !b.classList.contains('on'));
-  if (hasHidden) blanks.forEach(revealBlank);
-  else blanks.forEach(hideBlank);
+  blanks.forEach(b => hasHidden ? revealBlank(b, true) : hideBlank(b, true));
+  refresh();
 }
 
 document.getElementById('showAll').onclick = () => {
-  allBlanks.forEach(revealBlank);
-  document.querySelectorAll('.item').forEach(i => i.classList.add('open'));
+  allBlanks.forEach(b => revealBlank(b, true));
+  refresh();
 };
 document.getElementById('hideAll').onclick = () => {
-  allBlanks.forEach(hideBlank);
-  document.querySelectorAll('.item').forEach(i => i.classList.remove('open'));
+  allBlanks.forEach(b => hideBlank(b, true));
+  refresh();
 };
 
 function refresh() {
@@ -160,7 +161,7 @@ function refresh() {
 
 /* ---------- 回到顶部 ---------- */
 const topBtn = document.getElementById('top');
-topBtn.onclick = () => window.scrollTo({top:0, behavior:'smooth'});
+topBtn.onclick = () => window.scrollTo({top:0, behavior:scrollMotion});
 window.addEventListener('scroll', () => {
   topBtn.classList.toggle('show', window.scrollY > 600);
 }, {passive:true});
